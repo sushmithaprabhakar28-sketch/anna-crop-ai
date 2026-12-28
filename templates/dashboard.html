@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Farmer Dashboard — ANNA{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero-row">
+    <div>
+      <span class="eyebrow"><i data-lucide="layout-dashboard" style="width:14px;height:14px;"></i> Module 09 · Farm Analytics</span>
+      <h1>Welcome back, {{ current_user.full_name }}</h1>
+      <p>{{ current_user.location }}{% if current_user.farm_size %} · {{ current_user.farm_size }}{% endif %} — Live crop metrics powered directly by your SQLite workspace.</p>
+    </div>
+    <div class="flex gap-1 flex-wrap">
+      <a href="{{ url_for('pages.scanner') }}" class="btn btn-primary">+ Scan Leaf</a>
+      <a href="{{ url_for('pages.diary') }}" class="btn btn-secondary">Crop Diary</a>
+      <a href="{{ url_for('pages.planner') }}" class="btn btn-secondary">Planner</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="grid-4 mb-3" id="farmerKpis">
+      <div class="card kpi-card"><div class="kpi-top"><span>Total Crops</span><i data-lucide="sprout" style="width:16px;height:16px;"></i></div><div class="kpi-value" id="kpiCrops">—</div><div class="kpi-sub">Registered field blocks</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>Total Scans</span><i data-lucide="scan-line" style="width:16px;height:16px;"></i></div><div class="kpi-value" id="kpiScans">—</div><div class="kpi-sub">Logged leaf diagnostics</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>Healthy (ML)</span><i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--leaf-600);"></i></div><div class="kpi-value" id="kpiHealthy">—</div><div class="kpi-sub">Model-verified healthy</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>Disease Flags (ML)</span><i data-lucide="alert-circle" style="width:16px;height:16px;color:var(--amber-600);"></i></div><div class="kpi-value" id="kpiDisease">—</div><div class="kpi-sub" id="kpiDemoNote">Model-verified detections</div></div>
+    </div>
+
+    <div class="grid-2 mb-3">
+      <div class="card">
+        <h3 style="font-size:1.1rem;" class="mb-2">Crop Health Status Breakdown</h3>
+        <div style="height:260px;position:relative;"><canvas id="chartCropStatus"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.1rem;" class="mb-2">Scan Outcomes (Honest Breakdown)</h3>
+        <div style="height:260px;position:relative;"><canvas id="chartScanBreakdown"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="flex items-center justify-between mb-2">
+          <h3 style="font-size:1.1rem;">Recent Leaf Scans</h3>
+          <a href="{{ url_for('pages.scanner') }}" class="text-sm" style="color:var(--leaf-600);font-weight:600;">New Scan →</a>
+        </div>
+        <div id="recentScansList"></div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center justify-between mb-2">
+          <h3 style="font-size:1.1rem;">Recent Diary Notes</h3>
+          <a href="{{ url_for('pages.diary') }}" class="text-sm" style="color:var(--leaf-600);font-weight:600;">Open Diary →</a>
+        </div>
+        <div id="recentDiaryList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

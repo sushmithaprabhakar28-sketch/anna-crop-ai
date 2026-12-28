@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Disease Explorer — ANNA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow"><i data-lucide="book-open-check" style="width:14px;height:14px;"></i> Module 05 · Crop Pathology Library</span>
+    <h1>Disease Explorer</h1>
+    <p>Filter verified disease and healthy leaf profiles across priority crops. Click any card for complete symptoms, causes, management, and prevention instructions.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="card mb-3">
+      <div class="grid-3" style="align-items:end;">
+        <div class="field mb-0">
+          <label for="expSearch">Search disease, pathogen, or symptom</label>
+          <input type="text" id="expSearch" class="input" placeholder="e.g., concentric rings, blast, whitefly...">
+        </div>
+        <div class="field mb-0">
+          <label for="expCrop">Crop</label>
+          <select id="expCrop" class="select">
+            <option value="all">All Crops</option>
+            {% for crop in crops %}
+              <option value="{{ crop.slug }}" {% if selected_crop == crop.slug %}selected{% endif %}>{{ crop.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field mb-0">
+          <label for="expSeverity">Severity</label>
+          <select id="expSeverity" class="select">
+            <option value="all">All Levels</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Moderate">Moderate</option>
+            <option value="None">Healthy Baseline</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="diseaseGrid" class="grid-3"></div>
+  </div>
+</section>
+
+<!-- Disease Detail Modal -->
+<div class="modal-backdrop" id="diseaseModal" aria-hidden="true">
+  <div class="modal">
+    <button type="button" class="modal-close" id="closeDiseaseModal" aria-label="Close">×</button>
+    <div id="diseaseModalBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/explorer.js') }}"></script>
+{% endblock %}

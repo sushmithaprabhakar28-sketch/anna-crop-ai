@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ANNA — AI Crop Disease Identification{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/anna.css') }}">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="{{ url_for('pages.index') }}" class="brand" aria-label="ANNA Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">ANNA</span>
+          <span class="brand-sub">Crop Intelligence</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{{ url_for('pages.scanner') }}" class="nav-link {% if request.endpoint == 'pages.scanner' %}active{% endif %}">Scanner</a>
+        <a href="{{ url_for('pages.explorer') }}" class="nav-link {% if request.endpoint == 'pages.explorer' %}active{% endif %}">Disease Explorer</a>
+        <a href="{{ url_for('pages.ask') }}" class="nav-link {% if request.endpoint == 'pages.ask' %}active{% endif %}">Ask ANNA</a>
+        <a href="{{ url_for('pages.weather') }}" class="nav-link {% if request.endpoint == 'pages.weather' %}active{% endif %}">Weather</a>
+        <a href="{{ url_for('pages.community') }}" class="nav-link {% if request.endpoint == 'pages.community' %}active{% endif %}">Community</a>
+        <div class="nav-more">
+          <button type="button" class="nav-link" style="background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:.3rem;">
+            Workspace <i data-lucide="chevron-down" style="width:14px;height:14px;"></i>
+          </button>
+          <div class="nav-dropdown">
+            <a href="{{ url_for('pages.dashboard') }}"><i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i> Farmer Dashboard</a>
+            <a href="{{ url_for('pages.diary') }}"><i data-lucide="book-open" style="width:16px;height:16px;"></i> Crop Health Diary</a>
+            <a href="{{ url_for('pages.planner') }}"><i data-lucide="calendar-check" style="width:16px;height:16px;"></i> Crop Care Planner</a>
+            {% if current_user and current_user.role == 'admin' %}
+            <a href="{{ url_for('pages.admin') }}"><i data-lucide="shield-check" style="width:16px;height:16px;"></i> Admin Console</a>
+            {% endif %}
+          </div>
+        </div>
+      </nav>
+
+      <div class="nav-actions">
+        {% if current_user %}
+          <a href="{{ url_for('pages.dashboard') }}" class="user-pill hide-sm">
+            <span class="user-avatar">{{ current_user.full_name[0]|upper }}</span>
+            <span>{{ current_user.full_name.split(' ')[0] }}</span>
+          </a>
+          <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm hide-sm">Sign out</button>
+        {% else %}
+          <a href="{{ url_for('pages.login') }}" class="btn btn-ghost btn-sm hide-sm">Sign in</a>
+          <a href="{{ url_for('pages.register') }}" class="btn btn-primary btn-sm hide-sm">Get Started</a>
+        {% endif %}
+        <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <i data-lucide="menu" style="width:20px;height:20px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="{{ url_for('pages.index') }}">Home</a>
+      <a href="{{ url_for('pages.scanner') }}">AI Leaf Scanner</a>
+      <a href="{{ url_for('pages.explorer') }}">Disease Explorer</a>
+      <a href="{{ url_for('pages.ask') }}">Ask ANNA (English / ಕನ್ನಡ)</a>
+      <a href="{{ url_for('pages.weather') }}">Smart Weather</a>
+      <a href="{{ url_for('pages.diary') }}">Crop Health Diary</a>
+      <a href="{{ url_for('pages.planner') }}">Crop Care Planner</a>
+      <a href="{{ url_for('pages.community') }}">ANNA Community</a>
+      <a href="{{ url_for('pages.dashboard') }}">Farmer Dashboard</a>
+      {% if current_user and current_user.role == 'admin' %}
+      <a href="{{ url_for('pages.admin') }}">Admin Console</a>
+      {% endif %}
+      <hr style="border:none;border-top:1px solid var(--border);margin:.6rem 0;">
+      {% if current_user %}
+      <button type="button" class="drawer-btn" onclick="annaLogout()">Sign out ({{ current_user.full_name }})</button>
+      {% else %}
+      <a href="{{ url_for('pages.login') }}">Sign in</a>
+      <a href="{{ url_for('pages.register') }}" style="font-weight:700;color:var(--forest-900);">Create Account</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="model-ribbon {% if ml_status.available %}live{% endif %}">
+    <div class="container model-ribbon-inner">
+      <span class="model-dot"></span>
+      {% if ml_status.available %}
+        <strong>Live ML Active:</strong> {{ ml_status.engine }} · {{ ml_status.model_file }} ({{ ml_status.classes_count }} crop classes loaded)
+      {% else %}
+        <strong>Demo Mode Active:</strong> Trained TensorFlow/Keras model not currently loaded in <code>ml/model/</code>. Scanner runs real OpenCV/Pillow image checks and never fabricates predictions.
+      {% endif %}
+    </div>
+  </div>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="color:#fff;margin-bottom:.8rem;">
+            <span class="brand-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name" style="color:#fff;">ANNA</span>
+              <span class="brand-sub" style="color:#99dfb3;">Agricultural AI</span>
+            </span>
+          </div>
+          <p class="text-sm" style="color:#a9c0b2;max-width:320px;">
+            “Every Leaf Has a Story. ANNA Helps You Understand It.” — Practical crop pathology guidance, honest AI diagnostics, and bilingual farmer support.
+          </p>
+        </div>
+
+        <div>
+          <h4>Diagnostics</h4>
+          <a href="{{ url_for('pages.scanner') }}">AI Leaf Scanner</a>
+          <a href="{{ url_for('pages.explorer') }}">Disease Explorer</a>
+          <a href="{{ url_for('pages.ask') }}">Ask ANNA Chatbot</a>
+          <a href="{{ url_for('pages.weather') }}">Smart Weather</a>
+        </div>
+
+        <div>
+          <h4>Farm Workspace</h4>
+          <a href="{{ url_for('pages.dashboard') }}">Farmer Dashboard</a>
+          <a href="{{ url_for('pages.diary') }}">Crop Health Diary</a>
+          <a href="{{ url_for('pages.planner') }}">Crop Care Planner</a>
+          <a href="{{ url_for('pages.community') }}">ANNA Community</a>
+        </div>
+
+        <div>
+          <h4>Platform</h4>
+          <a href="{{ url_for('pages.register') }}">Create Farmer Account</a>
+          <a href="{{ url_for('pages.login') }}">Sign In</a>
+          <button type="button" id="openFeedbackBtn" style="background:none;border:none;color:#a9c0b2;padding:.25rem 0;cursor:pointer;font-size:.88rem;text-align:left;">Share Feedback</button>
+          {% if current_user and current_user.role == 'admin' %}
+          <a href="{{ url_for('pages.admin') }}">Admin Console</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 ANNA — AI Powered Crop Disease Identification Application.</span>
+        <span>Decision-support guidance only — confirm critical treatments with your local extension officer / KVK.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Feedback Modal -->
+  <div class="modal-backdrop" id="feedbackModal" aria-hidden="true">
+    <div class="modal" style="max-width:480px;">
+      <button type="button" class="modal-close" id="closeFeedbackBtn" aria-label="Close">×</button>
+      <span class="eyebrow">We Listen</span>
+      <h3>Share Feedback with ANNA</h3>
+      <p class="text-muted text-sm mt-1 mb-2">Help improve detection guidance, Kannada translations, or field tools.</p>
+      <form id="feedbackForm">
+        <div class="field">
+          <label for="fbCategory">Category</label>
+          <select id="fbCategory" class="select">
+            <option>Scanner Experience</option>
+            <option>Disease Library</option>
+            <option>Ask ANNA Assistant</option>
+            <option>Weather Alerts</option>
+            <option>General</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fbRating">Rating (1–5)</label>
+          <select id="fbRating" class="select">
+            <option value="5">5 — Excellent</option>
+            <option value="4">4 — Good</option>
+            <option value="3">3 — Okay</option>
+            <option value="2">2 — Needs Work</option>
+            <option value="1">1 — Issue</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fbMessage">Message</label>
+          <textarea id="fbMessage" class="textarea" required placeholder="Tell us what worked well or what we should improve..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Feedback</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/anna.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

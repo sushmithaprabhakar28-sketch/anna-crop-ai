@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+.git
+.gitignore
+*.log
+database/test_*.db
+static/uploads/scans/*
+static/uploads/diary/*
+static/uploads/community/*

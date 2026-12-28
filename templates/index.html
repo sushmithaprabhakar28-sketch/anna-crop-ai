@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}ANNA — Every Leaf Has a Story{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <!-- Subtle animated botanical line illustration -->
+  <svg class="hero-botanical" viewBox="0 0 320 320" fill="none" stroke="#0f2d1e" stroke-width="2" aria-hidden="true">
+    <path d="M40 300 C80 210, 120 120, 260 28" stroke-linecap="round"/>
+    <path d="M100 220 C60 180, 48 135, 92 120 C128 108, 146 150, 118 202" stroke-linecap="round"/>
+    <path d="M142 162 C192 152, 232 178, 224 218 C216 250, 166 232, 142 182" stroke-linecap="round"/>
+    <path d="M178 118 C142 78, 142 36, 186 30 C222 25, 228 74, 198 110" stroke-linecap="round"/>
+  </svg>
+
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">
+        <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+        AI Powered Crop Health Platform
+      </span>
+      <h1 class="hero-title">Your Crops Deserve a <em>Healthier</em> Tomorrow.</h1>
+      <p class="hero-tagline">“Every Leaf Has a Story. ANNA Helps You Understand It.”</p>
+      <p class="hero-copy">
+        ANNA combines honest TensorFlow leaf diagnostics, real-time weather risk alerts, bilingual Kannada &amp; English agronomy guidance, and a complete farm health diary—built for modern precision growers.
+      </p>
+      <div class="hero-cta">
+        <a href="{{ url_for('pages.scanner') }}" class="btn btn-primary btn-lg">
+          <i data-lucide="scan-line" style="width:18px;height:18px;"></i>
+          Get Started
+        </a>
+        <a href="{{ url_for('pages.explorer') }}" class="btn btn-secondary btn-lg">
+          <i data-lucide="sprout" style="width:18px;height:18px;"></i>
+          Explore Crops
+        </a>
+      </div>
+
+      <!-- Live Statistics from SQLite -->
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-value">{{ stats.crops }}</div>
+          <div class="hero-stat-label">Supported Crops</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">{{ stats.diseases }}</div>
+          <div class="hero-stat-label">Disease Profiles</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">{{ stats.scans }}</div>
+          <div class="hero-stat-label">Total Scans Logged</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">{{ stats.community_posts }}</div>
+          <div class="hero-stat-label">Community Insights</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Animated AI Leaf Scanning Preview -->
+    <div style="position:relative;">
+      <div class="scanner-preview">
+        <div class="scanner-viewport">
+          <img src="{{ url_for('static', filename='images/hero-scan.jpg') }}" alt="Tomato leaf being inspected by ANNA scanner preview">
+          <div class="scan-corners"><span></span><span></span><span></span><span></span></div>
+          <div class="scan-beam" aria-hidden="true"></div>
+          <div class="scanner-top-chip">
+            <span class="pulse-dot"></span>
+            {% if ml_status.available %}
+              Model Ready · {{ ml_status.classes_count }} Classes
+            {% else %}
+              Optical Check Ready · Demo Mode
+            {% endif %}
+          </div>
+        </div>
+        <div class="scanner-preview-bar">
+          <div class="scanner-preview-cell">
+            <small>Input</small>
+            <strong>Camera / Upload</strong>
+          </div>
+          <div class="scanner-preview-cell">
+            <small>Pre-check</small>
+            <strong>OpenCV Focus &amp; Hue</strong>
+          </div>
+          <div class="scanner-preview-cell">
+            <small>Output</small>
+            <strong>PDF Health Report</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="floating-badge">
+        <div class="floating-badge-icon">
+          <i data-lucide="languages" style="width:19px;height:19px;"></i>
+        </div>
+        <div>
+          <strong style="font-size:0.88rem;display:block;line-height:1.15;">Ask ANNA Bilingual</strong>
+          <span style="font-size:0.75rem;color:var(--ink-500);">English &amp; ಕನ್ನಡ · Voice enabled</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Application Overview & Core Modules -->
+<section class="section" style="background:var(--white);border-block:1px solid var(--border);">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Platform Architecture</span>
+        <h2>Ten Connected Modules. One Calm Workspace.</h2>
+        <p>From the moment you spot a suspicious leaf to tracking recovery across an entire season, every ANNA workflow stores real records in SQLite.</p>
+      </div>
+      <a href="{{ url_for('pages.dashboard') }}" class="btn btn-secondary">
+        Open Farmer Dashboard <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+      </a>
+    </div>
+
+    <div class="grid-3">
+      <a href="{{ url_for('pages.scanner') }}" class="card card-hover">
+        <div class="feature-icon"><i data-lucide="scan" style="width:21px;height:21px;"></i></div>
+        <h3>AI Leaf Scanner</h3>
+        <p class="text-muted text-sm mt-1">Upload or capture live camera leaf images with OpenCV quality checks, TensorFlow/Keras inference, confidence warnings, and honest Demo Mode.</p>
+      </a>
+
+      <a href="{{ url_for('pages.explorer') }}" class="card card-hover">
+        <div class="feature-icon"><i data-lucide="book-open-check" style="width:21px;height:21px;"></i></div>
+        <h3>Disease Explorer</h3>
+        <p class="text-muted text-sm mt-1">Searchable crop-wise pathology reference covering symptoms, pathogens, causes, management steps, and prevention tips.</p>
+      </a>
+
+      <a href="{{ url_for('pages.ask') }}" class="card card-hover">
+        <div class="feature-icon"><i data-lucide="message-square-text" style="width:21px;height:21px;"></i></div>
+        <h3>Ask ANNA Assistant</h3>
+        <p class="text-muted text-sm mt-1">Agricultural chatbot with Kannada &amp; English support, suggested prompts, microphone voice input, and spoken read-aloud replies.</p>
+      </a>
+
+      <a href="{{ url_for('pages.diary') }}" class="card card-hover">
+        <div class="feature-icon"><i data-lucide="notebook-pen" style="width:21px;height:21px;"></i></div>
+        <h3>Crop Health Diary</h3>
+        <p class="text-muted text-sm mt-1">Register field blocks, attach leaf photographs, compare past vs. current photos side-by-side, and track seasonal notes.</p>
+      </a>
+
+      <a href="{{ url_for('pages.weather') }}" class="card card-hover">
+        <div class="feature-icon"><i data-lucide="cloud-sun-rain" style="width:21px;height:21px;"></i></div>
+        <h3>Smart Weather Alerts</h3>
+        <p class="text-muted text-sm mt-1">Live temperature, humidity, rainfall, and 7-day forecast paired with automatic fungal &amp; whitefly monitoring advisories.</p>
+      </a>
+
+      <a href="{{ url_for('pages.planner') }}" class="card card-hover">
+        <div class="feature-icon"><i data-lucide="calendar-clock" style="width:21px;height:21px;"></i></div>
+        <h3>Crop Care Planner</h3>
+        <p class="text-muted text-sm mt-1">Schedule watering reminders, canopy inspections, nutrition checks, and practical seasonal farming tips.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Supported Crops Grid -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Crop Catalog</span>
+        <h2>Built Around Priority Crops</h2>
+        <p>Explore verified disease guides and healthy baseline references maintained inside ANNA’s database.</p>
+      </div>
+      <a href="{{ url_for('pages.explorer') }}" class="btn btn-secondary">View Full Library</a>
+    </div>
+
+    <div class="grid-3">
+      {% for crop in crops %}
+      <a href="{{ url_for('pages.explorer', crop=crop.slug) }}" class="card card-hover">
+        <img src="{{ crop.image_url }}" alt="{{ crop.name }}" class="crop-card-img">
+        <div class="flex items-center justify-between gap-1">
+          <h3>{{ crop.name }}</h3>
+          <span class="badge badge-green">{{ crop.season }}</span>
+        </div>
+        {% if crop.name_kn %}
+          <p class="text-sm" style="color:var(--leaf-600);font-weight:600;margin:.25rem 0 0;">{{ crop.name_kn }} · <em style="color:var(--ink-400);font-weight:400;">{{ crop.scientific_name }}</em></p>
+        {% endif %}
+        <p class="text-muted text-sm mt-1 mb-0">{{ crop.description }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Honesty & Scientific Integrity Banner -->
+<section class="section-sm">
+  <div class="container">
+    <div class="card card-forest" style="padding:2.8rem;border-radius:var(--radius-xl);">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <span class="badge" style="background:rgba(255,255,255,.14);color:#d7f5e1;margin-bottom:1rem;">
+            <i data-lucide="shield-check" style="width:14px;height:14px;"></i> Transparent AI Promise
+          </span>
+          <h2 style="font-size:clamp(1.75rem,3vw,2.4rem);margin-bottom:.85rem;">Zero Fabricated Predictions. Ever.</h2>
+          <p style="color:#c8ded0;margin:0;">
+            Unlike generic student demos that guess diseases from random numbers, ANNA only reports classifications and confidence scores from a real loaded TensorFlow/Keras model. When weights are absent, it clearly enters Demo Mode while still performing real OpenCV image quality diagnostics.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2" style="justify-content:flex-end;">
+          <a href="{{ url_for('pages.scanner') }}" class="btn btn-leaf btn-lg">Launch Leaf Scanner</a>
+          <a href="{{ url_for('pages.community') }}" class="btn btn-secondary btn-lg">Join Community</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

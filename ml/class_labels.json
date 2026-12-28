@@ -1,0 +1,18 @@
+{
+  "input_size": [224, 224],
+  "preprocessing": "mobilenet_v2_scale_0_1",
+  "labels": [
+    "Tomato___Early_blight",
+    "Tomato___Late_blight",
+    "Tomato___Leaf_Curl_Virus",
+    "Tomato___Healthy",
+    "Rice___Blast",
+    "Rice___Bacterial_Leaf_Blight",
+    "Rice___Healthy",
+    "Potato___Late_blight",
+    "Potato___Healthy",
+    "Maize___Common_Rust",
+    "Chilli___Anthracnose",
+    "Coffee___Leaf_Rust"
+  ]
+}

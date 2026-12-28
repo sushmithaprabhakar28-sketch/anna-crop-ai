@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}AI Leaf Scanner — ANNA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero-row">
+    <div>
+      <span class="eyebrow"><i data-lucide="scan-line" style="width:14px;height:14px;"></i> Module 01 · Diagnostic Vision</span>
+      <h1>ANNA AI Leaf Scanner</h1>
+      <p>Upload a leaf photograph or capture directly from your camera. ANNA validates the file securely, checks clarity with OpenCV, and runs real ML inference when a trained model is loaded.</p>
+    </div>
+    {% if ml_status.available %}
+      <span class="badge badge-green" style="padding:.48rem .9rem;font-size:.82rem;">● Live Model: {{ ml_status.model_file }}</span>
+    {% else %}
+      <span class="badge badge-amber" style="padding:.48rem .9rem;font-size:.82rem;">● Demo Mode (No Model Loaded)</span>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    {% if not ml_status.available %}
+    <div class="alert alert-amber mb-3">
+      <i data-lucide="info" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>
+      <div>
+        <strong>Informative Demo Mode Active:</strong> {{ ml_status.message }}
+        Scanning still uploads and validates your photo securely, extracts real OpenCV/Pillow image quality &amp; foliar color metrics, saves the record to SQLite, and generates a downloadable PDF report—<strong>without fabricating disease labels or confidence scores</strong>.
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- Left: Capture / Upload Form -->
+      <div class="card">
+        <div class="tabs" style="margin-bottom:1.1rem;">
+          <button type="button" class="tab-btn active" id="tabUpload">Upload Photo</button>
+          <button type="button" class="tab-btn" id="tabCamera">Use Camera</button>
+        </div>
+
+        <form id="scanForm">
+          <div class="field">
+            <label for="cropName">Select Crop Type</label>
+            <select id="cropName" name="crop_name" class="select">
+              {% for crop in crops %}
+                <option value="{{ crop.name }}">{{ crop.name }}</option>
+              {% endfor %}
+              <option value="Other Crop">Other Crop</option>
+            </select>
+          </div>
+
+          <div id="uploadPane">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden>
+              <i data-lucide="upload-cloud" style="width:36px;height:36px;color:var(--leaf-600);margin:0 auto .65rem;"></i>
+              <h3 style="font-size:1.1rem;">Drop a leaf photo here or click to browse</h3>
+              <p class="text-muted text-sm mt-1 mb-0">Supports PNG, JPG, JPEG, WEBP · Max 10 MB</p>
+            </div>
+          </div>
+
+          <div id="cameraPane" style="display:none;">
+            <div class="flex gap-1 flex-wrap mb-1">
+              <button type="button" class="btn btn-secondary btn-sm" id="startCameraBtn">
+                <i data-lucide="camera" style="width:15px;height:15px;"></i> Start Camera
+              </button>
+              <button type="button" class="btn btn-leaf btn-sm" id="captureBtn" disabled>
+                <i data-lucide="aperture" style="width:15px;height:15px;"></i> Capture Leaf
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="stopCameraBtn" disabled>Stop</button>
+            </div>
+            <div class="preview-box" id="cameraWrap" style="display:none;">
+              <video id="cameraVideo" autoplay playsinline muted></video>
+            </div>
+            <canvas id="cameraCanvas" hidden></canvas>
+          </div>
+
+          <div class="preview-box" id="previewBox" style="display:none;">
+            <img id="previewImg" alt="Selected leaf preview">
+          </div>
+
+          <div class="field mt-2">
+            <label for="scanNotes">Observation Notes (optional)</label>
+            <textarea id="scanNotes" class="textarea" style="min-height:76px;" placeholder="e.g., Spots noticed on lower leaves after 3 days of morning fog..."></textarea>
+          </div>
+
+          <div class="flex gap-1 flex-wrap">
+            <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn" style="flex:1;">
+              <i data-lucide="sparkles" style="width:18px;height:18px;"></i>
+              Analyze Leaf
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" id="clearScanBtn">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Live Result Panel -->
+      <div class="card" id="resultCard">
+        <div id="resultEmpty" class="empty-state">
+          <div class="feature-icon" style="margin:0 auto 1rem;">
+            <i data-lucide="leaf" style="width:22px;height:22px;"></i>
+          </div>
+          <h3>Ready to Inspect a Leaf</h3>
+          <p class="text-sm mt-1">Select a crop, upload or capture a sharp close-up of a single leaf in daylight, then click <strong>Analyze Leaf</strong>.</p>
+          <div class="card card-cream mt-3" style="text-align:left;padding:1rem;">
+            <strong class="text-sm" style="display:block;margin-bottom:.35rem;">Quick Photo Checklist</strong>
+            <ul class="text-sm text-muted" style="margin:0;padding-left:1.1rem;">
+              <li>Fill 60–80% of the frame with one leaf.</li>
+              <li>Use diffused natural light—avoid harsh shadows.</li>
+              <li>Include both healthy tissue and lesion borders if present.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="resultBody" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Recent Saved Scans -->
+    {% if recent_scans %}
+    <div class="mt-4">
+      <h2 class="mb-2" style="font-size:1.45rem;">Recent Scans in Database</h2>
+      <div class="grid-4">
+        {% for s in recent_scans %}
+        <a href="{{ url_for('pages.report', scan_id=s.id) }}" class="card card-hover" style="padding:1rem;">
+          <img src="{{ s.image_path }}" alt="{{ s.crop_name }} scan" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:.75rem;">
+          <div class="flex items-center justify-between gap-1">
+            <strong class="text-sm">{{ s.crop_name }}</strong>
+            {% if s.prediction_mode == 'ml_model' %}
+              <span class="badge {% if s.is_healthy %}badge-green{% else %}badge-amber{% endif %}">
+                {{ (s.confidence * 100)|round(1) }}%
+              </span>
+            {% else %}
+              <span class="badge badge-neutral">Demo Mode</span>
+            {% endif %}
+          </div>
+          <p class="text-muted text-sm mt-1 mb-0" style="font-size:.8rem;">{{ s.disease_name }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}

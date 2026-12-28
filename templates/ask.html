@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Ask ANNA — Bilingual AI Assistant{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow"><i data-lucide="message-square-text" style="width:14px;height:14px;"></i> Module 03 · Bilingual Agronomy Support</span>
+    <h1>Ask ANNA</h1>
+    <p>Chat or speak in English or Kannada (ಕನ್ನಡ). Responses are grounded directly in ANNA’s verified crop pathology library inside SQLite.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container chat-shell">
+    <!-- Sidebar -->
+    <div class="card">
+      <h3 style="font-size:1.05rem;">Suggested Questions</h3>
+      <p class="text-muted text-sm mt-1 mb-2">Tap any prompt to ask ANNA immediately.</p>
+      <div id="suggestionList"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:1.1rem 0;">
+      <div class="flex items-center justify-between">
+        <span class="text-sm" style="font-weight:600;">Read Replies Aloud</span>
+        <input type="checkbox" id="ttsToggle" style="width:18px;height:18px;accent-color:var(--leaf-600);">
+      </div>
+      <p class="text-muted mt-1 mb-0" style="font-size:.78rem;">Uses your browser’s built-in Speech Synthesis (TTS) and Speech Recognition for voice input.</p>
+
+      <button type="button" id="clearChatBtn" class="btn btn-secondary btn-sm mt-3" style="width:100%;">
+        <i data-lucide="trash-2" style="width:14px;height:14px;"></i> Clear History
+      </button>
+    </div>
+
+    <!-- Main Chat Window -->
+    <div class="chat-window">
+      <div class="chat-header">
+        <div class="flex items-center gap-1">
+          <div class="brand-mark" style="width:34px;height:34px;border-radius:10px;">
+            <i data-lucide="sprout" style="width:18px;height:18px;"></i>
+          </div>
+          <div>
+            <strong style="display:block;font-size:.95rem;line-height:1.1;">ANNA Assistant</strong>
+            <span style="font-size:.74rem;color:#c0dfd0;" id="chatLangLabel">English Mode</span>
+          </div>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" id="langEn" class="active">English</button>
+          <button type="button" id="langKn">ಕನ್ನಡ</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <form class="chat-input-bar" id="chatForm">
+        <button type="button" class="btn btn-secondary btn-sm" id="micBtn" title="Voice Input" aria-label="Voice Input">
+          <i data-lucide="mic" style="width:16px;height:16px;"></i>
+        </button>
+        <input type="text" id="chatInput" class="input" placeholder="Ask about tomato blight, rice blast, watering, weather..." autocomplete="off">
+        <button type="submit" class="btn btn-primary btn-sm" id="sendChatBtn">
+          <i data-lucide="send" style="width:15px;height:15px;"></i> Send
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ask.js') }}"></script>
+{% endblock %}

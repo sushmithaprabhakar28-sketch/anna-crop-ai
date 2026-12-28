@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — ANNA{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero-row">
+    <div>
+      <span class="eyebrow"><i data-lucide="shield-check" style="width:14px;height:14px;"></i> Module 10 · Platform Administration</span>
+      <h1>ANNA Admin Console</h1>
+      <p>Manage users, crop catalog, disease knowledge base, scan logs, feedback, and community moderation in real time.</p>
+    </div>
+    <span class="badge {% if ml_status.available %}badge-green{% else %}badge-amber{% endif %}">
+      {% if ml_status.available %}ML Live: {{ ml_status.model_file }}{% else %}Demo Mode (No Keras Weights){% endif %}
+    </span>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="grid-4 mb-3" id="adminStatsGrid"></div>
+
+    <div class="tabs" id="adminTabs">
+      <button type="button" class="tab-btn active" data-tab="analytics">Analytics</button>
+      <button type="button" class="tab-btn" data-tab="users">Users</button>
+      <button type="button" class="tab-btn" data-tab="crops">Crops</button>
+      <button type="button" class="tab-btn" data-tab="diseases">Diseases</button>
+      <button type="button" class="tab-btn" data-tab="scans">Detections</button>
+      <button type="button" class="tab-btn" data-tab="community">Moderation</button>
+      <button type="button" class="tab-btn" data-tab="feedback">Feedback</button>
+    </div>
+
+    <div id="adminPaneAnalytics" class="admin-pane">
+      <div class="grid-2">
+        <div class="card"><h3 class="mb-2" style="font-size:1.1rem;">Diseases by Severity</h3><div style="height:260px;"><canvas id="adminSeverityChart"></canvas></div></div>
+        <div class="card"><h3 class="mb-2" style="font-size:1.1rem;">Scans by Crop</h3><div style="height:260px;"><canvas id="adminScansChart"></canvas></div></div>
+      </div>
+    </div>
+
+    <div id="adminPaneUsers" class="admin-pane card" style="display:none;"><div class="table-wrap" id="adminUsersTable"></div></div>
+
+    <div id="adminPaneCrops" class="admin-pane" style="display:none;">
+      <div class="card mb-3">
+        <h3 class="mb-2">Add New Crop</h3>
+        <form id="adminAddCropForm" class="grid-3">
+          <input id="acName" class="input" required placeholder="Crop name (e.g., Banana)">
+          <input id="acNameKn" class="input" placeholder="Kannada name">
+          <input id="acSci" class="input" placeholder="Scientific name">
+          <input id="acSeason" class="input" placeholder="Season (e.g., Kharif)">
+          <input id="acDesc" class="input" placeholder="Short description">
+          <button type="submit" class="btn btn-primary">+ Add Crop</button>
+        </form>
+      </div>
+      <div class="card"><div class="table-wrap" id="adminCropsTable"></div></div>
+    </div>
+
+    <div id="adminPaneDiseases" class="admin-pane" style="display:none;">
+      <div class="card mb-3">
+        <h3 class="mb-2">Add Disease Profile</h3>
+        <form id="adminAddDiseaseForm">
+          <div class="grid-3">
+            <select id="adCropId" class="select" required></select>
+            <input id="adName" class="input" required placeholder="Disease Name">
+            <input id="adKey" class="input" required placeholder="ML Class Key (Crop___Disease)">
+            <input id="adPathogen" class="input" placeholder="Pathogen type">
+            <select id="adSeverity" class="select"><option>Critical</option><option>High</option><option selected>Moderate</option><option>Low</option><option>None</option></select>
+            <label class="flex items-center gap-1 text-sm"><input type="checkbox" id="adHealthy"> Healthy Baseline Class</label>
+          </div>
+          <div class="grid-2 mt-2">
+            <textarea id="adSummary" class="textarea" required placeholder="Short summary..."></textarea>
+            <textarea id="adSymptoms" class="textarea" required placeholder="Key symptoms..."></textarea>
+            <textarea id="adCauses" class="textarea" placeholder="Possible causes..."></textarea>
+            <textarea id="adMgmt" class="textarea" placeholder="Management recommendations..."></textarea>
+          </div>
+          <textarea id="adPrev" class="textarea mt-2" placeholder="Prevention instructions..."></textarea>
+          <button type="submit" class="btn btn-primary mt-2">+ Save Disease Entry</button>
+        </form>
+      </div>
+      <div class="card"><div class="table-wrap" id="adminDiseasesTable"></div></div>
+    </div>
+
+    <div id="adminPaneScans" class="admin-pane card" style="display:none;"><div class="table-wrap" id="adminScansTable"></div></div>
+    <div id="adminPaneCommunity" class="admin-pane card" style="display:none;"><div class="table-wrap" id="adminPostsTable"></div></div>
+    <div id="adminPaneFeedback" class="admin-pane card" style="display:none;"><div class="table-wrap" id="adminFeedbackTable"></div></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}ANNA Community — Farmer Knowledge Network{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero-row">
+    <div>
+      <span class="eyebrow"><i data-lucide="users" style="width:14px;height:14px;"></i> Module 08 · Peer Knowledge Sharing</span>
+      <h1>ANNA Community</h1>
+      <p>Share leaf photos, discuss seasonal disease pressure, and learn proven field practices from fellow growers and agronomists.</p>
+    </div>
+    {% if current_user %}
+      <button type="button" class="btn btn-primary" id="openPostModalBtn">+ Start Discussion</button>
+    {% else %}
+      <a href="{{ url_for('pages.login', next='/community') }}" class="btn btn-primary">Sign In to Post</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="card mb-3 flex items-center justify-between flex-wrap gap-2">
+      <div class="flex gap-1 flex-wrap">
+        <button type="button" class="tab-btn active" data-ptype="all">All Posts</button>
+        <button type="button" class="tab-btn" data-ptype="Question">Questions</button>
+        <button type="button" class="tab-btn" data-ptype="Tip">Tips</button>
+        <button type="button" class="tab-btn" data-ptype="Observation">Observations</button>
+        <button type="button" class="tab-btn" data-ptype="Success">Success Stories</button>
+      </div>
+      <select id="commCropFilter" class="select" style="max-width:210px;">
+        <option value="all">All Crops</option>
+        {% for c in crop_options %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <div id="communityFeed" class="flex" style="flex-direction:column;gap:1.25rem;"></div>
+  </div>
+</section>
+
+<!-- New Post Modal -->
+<div class="modal-backdrop" id="postModal">
+  <div class="modal" style="max-width:560px;">
+    <button type="button" class="modal-close" data-close="postModal">×</button>
+    <h3>Share with ANNA Community</h3>
+    <form id="addPostForm" class="mt-2">
+      <div class="field"><label>Title</label><input id="pTitle" class="input" required placeholder="e.g., White powder appearing on lower tomato leaves"></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Crop</label>
+          <select id="pCrop" class="select">
+            <option>General</option>
+            {% for c in crop_options %}<option>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Post Type</label>
+          <select id="pType" class="select"><option>Question</option><option>Observation</option><option>Tip</option><option>Success</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Details</label><textarea id="pBody" class="textarea" required placeholder="Include weather conditions, leaf symptoms, and what you have already tried..."></textarea></div>
+      <div class="field"><label>Attach Leaf Photo (optional)</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp" class="input"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Publish Post</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.ANNA_CURRENT_USER = {{ current_user|tojson }};</script>
+<script src="{{ url_for('static', filename='js/community.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — ANNA{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:560px;text-align:center;">
+    <div class="card" style="padding:3rem 2rem;">
+      <span class="badge badge-amber" style="margin-bottom:1rem;">HTTP {{ code }}</span>
+      <h1 style="font-size:2.4rem;margin-bottom:.75rem;">Something Needs Attention</h1>
+      <p class="text-muted mb-3">{{ message }}</p>
+      <div class="flex gap-1" style="justify-content:center;">
+        <a href="{{ url_for('pages.index') }}" class="btn btn-primary">Return Home</a>
+        <a href="{{ url_for('pages.scanner') }}" class="btn btn-secondary">Open Scanner</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

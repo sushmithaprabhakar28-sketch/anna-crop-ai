@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Crop Care Planner — ANNA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero-row">
+    <div>
+      <span class="eyebrow"><i data-lucide="calendar-clock" style="width:14px;height:14px;"></i> Module 07 · Proactive Stewardship</span>
+      <h1>Crop Care Planner</h1>
+      <p>Schedule watering reminders, canopy inspections, nutrition checks, and practical seasonal farming guidance.</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="openTaskModalBtn">+ New Reminder</button>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="grid-2" style="grid-template-columns:1.35fr .65fr;align-items:start;">
+      <div class="card">
+        <div class="flex items-center justify-between flex-wrap gap-1 mb-2">
+          <h2 style="font-size:1.35rem;">Maintenance Schedule</h2>
+          <div class="tabs mb-0" style="border:none;padding:0;margin:0;">
+            <button type="button" class="tab-btn active" data-filter="all">All</button>
+            <button type="button" class="tab-btn" data-filter="pending">Pending</button>
+            <button type="button" class="tab-btn" data-filter="done">Completed</button>
+          </div>
+        </div>
+        <div id="plannerTasksList"></div>
+      </div>
+
+      <div class="card card-cream">
+        <span class="eyebrow">Field Wisdom</span>
+        <h3 class="mb-2">Seasonal Farming Tips</h3>
+        <div id="farmingTipsList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- New Reminder Modal -->
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal" style="max-width:500px;">
+    <button type="button" class="modal-close" data-close="taskModal">×</button>
+    <h3>Add Care Reminder</h3>
+    <form id="addTaskForm" class="mt-2">
+      <div class="field"><label>Task Title</label><input id="tTitle" class="input" required placeholder="e.g., Check underside of lower leaves"></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Category</label>
+          <select id="tCategory" class="select">
+            <option>Inspection</option><option>Watering</option><option>Nutrition</option><option>Treatment</option><option>Harvest</option><option>General</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <select id="tPriority" class="select"><option>High</option><option selected>Medium</option><option>Low</option></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Due Date</label><input id="tDueDate" type="date" class="input" required></div>
+        <div class="field">
+          <label>Recurrence</label>
+          <select id="tRecurrence" class="select"><option>Once</option><option>Daily</option><option>Weekly</option><option>Monthly</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Linked Crop (optional)</label><select id="tCropId" class="select"><option value="">General Farm Task</option></select></div>
+      <div class="field"><label>Details</label><textarea id="tDesc" class="textarea" placeholder="Add timing or spray notes..."></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Save Reminder</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/planner.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+database/*.db
+database/*.db-wal
+database/*.db-shm
+static/uploads/scans/*
+static/uploads/diary/*
+static/uploads/community/*
+!static/uploads/scans/.gitkeep
+!static/uploads/diary/.gitkeep
+!static/uploads/community/.gitkeep
+*.log

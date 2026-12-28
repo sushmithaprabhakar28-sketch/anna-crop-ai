@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: anna-crop-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/status
+    envVars:
+      - key: ANNA_SECRET_KEY
+        generateValue: true

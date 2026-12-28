@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Smart Weather — ANNA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero-row">
+    <div>
+      <span class="eyebrow"><i data-lucide="cloud-sun-rain" style="width:14px;height:14px;"></i> Module 06 · Agro-Meteorology</span>
+      <h1>Smart Weather &amp; Crop Alerts</h1>
+      <p>Live local weather powered by Open-Meteo paired with automatic disease-pressure alerts for humidity, rain splash, and warm dry vector activity.</p>
+    </div>
+    <form id="weatherSearchForm" class="flex gap-1" style="max-width:380px;width:100%;">
+      <input type="text" id="cityInput" class="input" placeholder="Search city (e.g., Mandya, Mysuru, Hassan)">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div id="weatherContainer">
+      <div class="card empty-state">
+        <span class="spinner" style="color:var(--forest-900);width:26px;height:26px;"></span>
+        <p class="mt-2 mb-0">Loading live weather conditions and forecast...</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/weather.js') }}"></script>
+{% endblock %}
